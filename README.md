@@ -8,7 +8,13 @@ A full-stack B2B corporate services quote request application built for the **Ge
 
 - **Local application:** Running and verified end-to-end against Neon PostgreSQL (`http://localhost:3000` frontend, `http://localhost:4000` API).
 - **Database:** Initial Prisma migration (`20261229000000_init`) applied and seeded with 9 fictional UAE requests and 15 fictional quotes (including zero-quote requests and an empty `Other` category).
-- **Live deployments:** Pending — Vercel (frontend) and Render (backend) deployment URLs will be added once published.
+
+- **Live Frontend (Vercel):** https://request-a-quote-one.vercel.app
+- **Live Backend (Render):** https://request-a-quote.onrender.com
+- **API Health Check:** https://request-a-quote.onrender.com/api/health
+- **Deployment Status:** Frontend and backend successfully deployed and connected to Neon PostgreSQL.
+- **Demo Note:** The application uses fictional sample data only. The backend is hosted on Render's free tier, so the initial request may take additional time after inactivity.
+
 
 ---
 
@@ -30,7 +36,8 @@ A full-stack B2B corporate services quote request application built for the **Ge
 | Backend | Node.js, Express 4, TypeScript (strict), Zod, Helmet, CORS, dotenv |
 | Database / ORM | PostgreSQL (Neon), Prisma ORM 6 |
 | Testing | Vitest 3, Supertest 7 |
-| Quality & Hosting Targets | ESLint 9, Prettier 3, Vercel (Frontend), Render (Backend), Neon (Database) |
+| Code Quality | ESLint 9, Prettier 3 |
+| Deployment | Vercel (Frontend), Render (Backend), Neon (Database) |
 
 ---
 
@@ -92,7 +99,12 @@ request-a-quote/
 
 ### 1. Install dependencies
 
+
+### 1. Clone the repository and install dependencies
+
 ```bash
+git clone https://github.com/Gaurang-tech29/request-a-quote.git
+cd request-a-quote
 npm run install:all
 ```
 
@@ -256,6 +268,7 @@ npm run test:integration  # Optional 6 PostgreSQL integration tests (separate DB
 - **TypeScript (`npm run typecheck`):** Passed for both backend and frontend with zero errors.
 - **ESLint (`npm run lint`):** Passed for both backend and frontend with zero errors and zero warnings.
 - **Production builds (`npm run build`):** Both backend and frontend builds succeeded.
+- **Production deployment verification:** Successfully verified request creation, decimal AED budget formatting, category filtering, quote counts, input validation, and data persistence across page reloads using the deployed Vercel frontend, Render API, and Neon PostgreSQL database.
 - **Responsive & live browser checks:** Verified zero horizontal overflow at desktop (`1280×800`), tablet (`768×1024`), and mobile (`390×844`) viewports during initial UI inspection, plus live Neon PostgreSQL checks at desktop (`1280×800`) and mobile (`390×844`) covering the 9 seeded requests, category filtering (`IT & Technology`, `Other`), inline validation errors, request creation, and persistence across reload.
 - **PostgreSQL integration tests (`npm run test:integration`):** **Optional / not yet executed.** `backend/tests/requests.integration.test.ts` clears `quotes` and `requests` before each test and skips unless `TEST_DATABASE_URL` differs from `DATABASE_URL`. Because different connection strings (e.g., pooled vs. direct URLs) can still target the same database, `TEST_DATABASE_URL` must point to a **physically separate test database or isolated database branch**—never a development or production database:
 
@@ -268,28 +281,61 @@ TEST_DATABASE_URL="postgresql://.../test_db?sslmode=require" npm run test:integr
 
 ## Deployment Instructions
 
+
+## Deployment Instructions
+
 ### 1. Database (Neon PostgreSQL)
 
 Ensure the Neon database has migrations applied (`npm run db:deploy`) and optional sample data seeded (`npm run db:seed`).
 
 ### 2. Backend (Render)
 
-A `render.yaml` blueprint is included at the root. For manual setup:
+**Live API:** https://request-a-quote.onrender.com
 
+A `render.yaml` blueprint is included at the repository root. The live backend was deployed using the following configuration:
+
+- **Branch:** `main`
 - **Root Directory:** `backend`
-- **Build Command:** `npm ci && npx prisma generate && npm run build`
+- **Build Command:** `npm ci --include=dev && npm run build`
 - **Start Command:** `npx prisma migrate deploy && npm start`
 - **Health Check Path:** `/api/health`
-- **Environment Variables:** `NODE_ENV=production`, `PORT=10000`, `DATABASE_URL`, `CORS_ORIGIN` (Vercel frontend origin, no trailing slash; comma-separated for multiple)
+- **Instance Type:** Free
+
+Environment variables:
+
+| Variable | Value |
+| --- | --- |
+| NODE_ENV | production |
+| PORT | 10000 |
+| DATABASE_URL | Your Neon PostgreSQL connection string (secret) |
+| CORS_ORIGIN | http://localhost:3000,https://request-a-quote-one.vercel.app |
 
 ### 3. Frontend (Vercel)
 
-- **Framework Preset:** Next.js | **Root Directory:** `frontend`
-- **Environment Variable:** `NEXT_PUBLIC_API_URL` (Render backend URL, no trailing slash)
+**Live Application:** https://request-a-quote-one.vercel.app
 
-After deploying the frontend, update `CORS_ORIGIN` on Render with the deployed Vercel URL if needed.
+- **Branch:** `main`
+- **Framework Preset:** Next.js
+- **Root Directory:** `frontend`
+- **Build Command:** Default
+- **Output Directory:** Default
+- **Install Command:** Default
 
----
+Environment variable:
+
+| Variable | Value |
+| --- | --- |
+| NEXT_PUBLIC_API_URL | https://request-a-quote.onrender.com |
+
+The deployed frontend communicates with the Express REST API over HTTPS. Database credentials are stored exclusively in backend environment variables.
+
+### Deployment Notes
+
+- The Render free instance may spin down after inactivity, resulting in a slower initial request.
+- All application data is fictional and intended for assessment purposes only.
+- The application intentionally excludes authentication and quote submission workflows, as these are outside the assessment scope.
+- Known dependency audit findings remain a maintenance consideration. Major dependency upgrades have not been applied to the verified assessment build.
+
 
 ## AI Assistance Disclosure
 
